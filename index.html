@@ -1,0 +1,1447 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>ニッピョウ1</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f2f2f7; --surface:#ffffff; --text:#1c1c1e; --dim:#6b7280;
+  --border:#e5e7eb; --accent:#075985; --on-accent:#ffffff;
+  --accent-soft:rgba(7,89,133,.10); --red:#dc2626; --red-border:#fca5a5;
+  --amber-bg:#fbbf24; --amber-text:#451a03;
+  --hl-bg:#fef3c7; --hl-ring:#fbbf24;
+  --tab-safe:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0f0f0f; --surface:#1a1a1a; --text:#f0f0f0; --dim:#9ca3af;
+    --border:#2d2d2d; --accent:#38bdf8; --on-accent:#082f3a;
+    --accent-soft:rgba(56,189,248,.14); --red:#f87171; --red-border:#7f1d1d;
+    --hl-bg:rgba(120,53,15,.45); --hl-ring:#f59e0b;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2rem}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:0}
+input,select{font:inherit}
+.num{font-variant-numeric:tabular-nums}
+.dim{color:var(--dim)} .b{font-weight:700} .small{font-size:.875rem}
+header.top{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--border);
+  background:var(--bg);padding:.75rem .75rem .5rem}
+header.top .row{max-width:42rem;margin:0 auto;display:flex;align-items:center;gap:.5rem}
+.daynav{height:2.75rem;width:2.75rem;flex-shrink:0;border-radius:999px;
+  border:1px solid var(--border);background:var(--surface);font-size:1.25rem;font-weight:700}
+.datebtn{min-width:0;flex:1;border-radius:.75rem;padding:.25rem .5rem;text-align:center}
+.datebtn:active{background:var(--surface)}
+.datebtn .d{display:block;font-size:1.25rem;font-weight:700;line-height:1.25}
+.datebtn .iso{display:block;font-size:.75rem;color:var(--dim)}
+main{max-width:42rem;margin:0 auto;padding:.75rem .75rem calc(4rem + var(--tab-safe) + .75rem)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;
+  border-top:1px solid var(--border);background:var(--surface);
+  padding-bottom:var(--tab-safe)}
+nav.tabs .grid{max-width:42rem;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+nav.tabs button{display:flex;min-height:3.5rem;min-width:0;flex-direction:column;
+  align-items:center;justify-content:center;gap:.125rem;white-space:nowrap;
+  padding:.375rem 0;font-size:13px;line-height:1.25;color:var(--dim);
+  border-top:4px solid transparent}
+nav.tabs button.on{border-top-color:var(--accent);font-weight:700;color:var(--accent)}
+nav.tabs svg{width:22px;height:22px;flex-shrink:0}
+.card{border:1px solid var(--border);background:var(--surface);border-radius:.75rem}
+.search{height:3rem;width:100%;border-radius:.75rem;border:1px solid var(--border);
+  background:var(--surface);padding:0 .75rem;font-size:1rem;color:var(--text)}
+.colfilter{margin-top:.5rem;display:flex;gap:.5rem}
+.colfilter button{height:2.75rem;flex:1;border-radius:.5rem;font-size:1rem;font-weight:700;
+  border:1px solid var(--border);background:var(--surface);color:var(--dim)}
+.colfilter button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+ul.plain{list-style:none;margin:0;padding:0}
+.storeitem{overflow:hidden;border-radius:.75rem;border:1px solid var(--border);background:var(--surface)}
+.storehead{display:flex;width:100%;align-items:center;gap:.5rem;padding:.75rem;text-align:left}
+.storehead .main{min-width:0;flex:1}
+.storehead .name{font-size:1.125rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{display:inline-block;border-radius:.25rem;padding:.125rem .375rem;font-size:.75rem;font-weight:700}
+.badge.new{background:var(--amber-bg);color:var(--amber-text)}
+.place{font-size:.875rem;color:var(--dim)}
+.chev{flex-shrink:0;font-size:1.125rem;color:var(--dim)}
+.editor{border-top:1px solid var(--border);padding:.75rem}
+.qtyrow{display:flex;align-items:center;gap:.5rem;border-radius:.75rem;padding:.25rem .5rem}
+.qtyrow.hl{background:var(--hl-bg);box-shadow:0 0 0 2px var(--hl-ring)}
+.qtyrow .pname{display:block;font-size:1.125rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qtyrow .psub{display:block;font-size:.75rem;line-height:1.35;color:var(--dim)}
+.stepper{display:flex;align-items:center;gap:.375rem;flex-shrink:0}
+.stepper button{height:3rem;width:3rem;flex-shrink:0;border-radius:.75rem;font-size:1.5rem;font-weight:700}
+.stepper .minus{border:1px solid var(--border);background:var(--bg)}
+.stepper .minus:active{background:var(--border)}
+.stepper .plus{background:var(--accent);color:var(--on-accent)}
+.stepper .plus:active{opacity:.8}
+.stepper input{height:3rem;width:4rem;border-radius:.75rem;border:1px solid var(--border);
+  background:var(--surface);text-align:center;font-size:1.25rem;font-weight:700;color:var(--text)}
+.delprod{height:3rem;width:2.5rem;flex-shrink:0;border-radius:.75rem;
+  border:1px solid var(--red-border);font-size:1.125rem;font-weight:700;color:var(--red)}
+.btn{border-radius:.75rem;font-weight:700}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.primary:disabled{opacity:.4}
+.btn.ghost{border:1px solid var(--border);background:var(--bg)}
+.btn.danger{border:1px solid var(--red-border);color:var(--red)}
+.btn.danger-solid{background:#dc2626;color:#fff}
+.addrow{margin-top:1rem;display:flex;gap:.5rem}
+.addrow select{height:3rem;min-width:0;flex:1;border-radius:.75rem;border:1px solid var(--border);
+  background:var(--surface);padding:0 .5rem;font-size:1rem;color:var(--text)}
+.addrow button{height:3rem;flex-shrink:0;padding:0 1rem}
+.field label{display:block;font-size:.875rem;font-weight:700}
+.field input{margin-top:.25rem;height:3rem;width:100%;border-radius:.75rem;
+  border:1px solid var(--border);background:var(--bg);padding:0 .75rem;font-size:1rem;color:var(--text)}
+.newstore-btn{height:3rem;width:100%;border-radius:.75rem;border:2px dashed var(--accent);
+  background:var(--surface);font-size:1rem;font-weight:700;color:var(--accent)}
+.progress{height:.625rem;width:100%;overflow:hidden;border-radius:999px;background:var(--border)}
+.progress>div{height:100%;background:var(--accent);transition:width .2s}
+.checkrow{display:flex;width:100%;align-items:center;gap:.75rem;border-radius:.75rem;
+  border:1px solid var(--border);background:var(--surface);padding:.75rem;text-align:left;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.checkrow.on{border-color:var(--accent);background:var(--accent-soft)}
+.checkbox{display:flex;height:2.25rem;width:2.25rem;flex-shrink:0;align-items:center;justify-content:center;
+  border-radius:.5rem;border:2px solid var(--border);font-size:1.25rem;font-weight:700;color:transparent}
+.checkrow.on .checkbox{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.checkbox.sm{height:2rem;width:2rem;font-size:1.125rem}
+.strike{color:var(--dim);text-decoration:line-through}
+.section{margin-top:.75rem;overflow:hidden;border-radius:.75rem;border:1px solid var(--border);background:var(--surface)}
+.section>h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem;margin:0;
+  border-bottom:1px solid var(--border);background:var(--bg);padding:.5rem .75rem;font-size:1.125rem}
+.divide>*+*{border-top:1px solid var(--border)}
+.pricebtn{height:2.75rem;flex-shrink:0;border-radius:.5rem;padding:0 .5rem;
+  font-size:.875rem;font-weight:700;border:1px solid var(--border);background:var(--bg)}
+.pricebtn.unset{border-style:dashed;border-color:var(--accent);color:var(--accent);background:none}
+.priceinput{height:2.75rem;width:6rem;border-radius:.5rem;border:1px solid var(--accent);
+  background:var(--surface);padding:0 .5rem;text-align:right;font-size:1rem;font-weight:700;color:var(--text)}
+.modal{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-start;justify-content:center;
+  background:rgba(0,0,0,.4);padding:4rem .75rem 0}
+.modal .box{width:100%;max-width:24rem;border-radius:1rem;border:1px solid var(--border);
+  background:var(--surface);padding:.75rem;box-shadow:0 20px 40px rgba(0,0,0,.3)}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:.125rem}
+.calgrid button{position:relative;height:2.75rem;border-radius:999px;font-size:1rem}
+.calgrid button.sel{background:var(--accent);font-weight:700;color:var(--on-accent)}
+.calgrid button.today{font-weight:700;color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.calgrid .dot{position:absolute;bottom:.25rem;left:50%;transform:translateX(-50%);
+  height:.375rem;width:.375rem;border-radius:999px;background:var(--accent)}
+.calgrid button.sel .dot{background:var(--on-accent)}
+.banner{border-radius:.5rem;background:#b45309;margin-bottom:.75rem;
+  padding:.625rem .75rem;font-size:.875rem;font-weight:700;color:#fff}
+.empty{padding:2.5rem 0;text-align:center;color:var(--dim)}
+/* 報告 */
+.report-card{overflow:hidden;border-radius:.75rem;border:1px solid #d4d4d4;background:#fff;
+  color:#171717;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.report-inner{padding:.7em .9em}
+.report-date{text-align:center;font-size:1.35em;font-weight:700;line-height:1.25}
+.report-count{margin-top:.1em;text-align:center;font-size:1.05em;font-weight:700;line-height:1.4}
+.report-time{margin-top:.05em;display:flex;align-items:center;justify-content:center;gap:.3em;
+  font-size:1.05em;font-weight:700;line-height:1.4}
+.kindtoggle{display:inline-flex;flex-shrink:0;overflow:hidden;border-radius:.375rem;border:1px solid #a3a3a3}
+.kindtoggle button{white-space:nowrap;padding:0 .45em;font-weight:700;line-height:1.4;
+  background:#fff;color:#737373;font-size:1em;min-height:2rem}
+.kindtoggle button.on{background:#171717;color:#fff}
+.report-time input[type="time"]{border-radius:.375rem;border:1px solid #a3a3a3;background:#fff;
+  padding:0 .25em;font-weight:700;color:#171717;font-size:1em;min-height:2rem}
+.report-stores{margin-top:.4em;border-top:2px solid #262626;padding-top:.35em}
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5em .8em}
+.report-store{min-width:0;line-height:1.4}
+.report-store .nm{font-size:1em;font-weight:700;overflow-wrap:anywhere}
+.report-store .it{font-size:.95em}
+.tag{display:inline-block;border-radius:.25rem;border:1px solid #a3a3a3;padding:0 .3em;
+  font-size:.68em;font-weight:700;line-height:1.5;color:#404040;margin:.2em .25em 0 0}
+.report-totals{margin-top:.4em;border-top:2px solid #262626;padding-top:.35em}
+.report-totals .grid{display:grid;grid-template-columns:1fr 1fr;gap:.25em .8em;margin-top:.2em}
+.report-totals .row{display:flex;align-items:baseline;gap:.4em;white-space:nowrap;line-height:1.4}
+.shot{position:fixed;z-index:50;overflow:hidden;background:#fff;color:#171717}
+.shot .close{position:absolute;right:.75rem;top:.75rem;z-index:10;border-radius:999px;
+  background:rgba(23,23,23,.7);padding:.375rem 1rem;font-size:.875rem;font-weight:700;color:#fff}
+.case-rest{font-size:1rem;font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px}
+@media (prefers-reduced-motion:reduce){.progress>div{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ニッピョウ1 チェックリスト（LINE用）
+   注文と、その日だけの新店舗だけをみんなで共有する（Firebase Realtime
+   Database REST: orders/n1-<日付>）。積込・配送・日報チェック、報告時間、
+   手動登録の単価はこの端末の localStorage に日付ごとに保存する。
+   店名109件・固定商品はシート写真の読み取り（？付きは未確定のまま）。
+   値段表はまだないので単価は未登録＝金額は — で合計に入れない。 */
+var DATA = {"PRODUCTS": [{"abbr": "板氷", "name": "板氷", "code": 5001, "perCase": null, "packNote": null}, {"abbr": "4ガキ", "name": "板氷（4ガキ）", "code": 5001, "perCase": null, "packNote": null}, {"abbr": "8切", "name": "板氷（8切）", "code": 5001, "perCase": null, "packNote": null}, {"abbr": "6切", "name": "板氷（6切）", "code": 5001, "perCase": null, "packNote": null}, {"abbr": "6ガキ", "name": "板氷（6ガキ）", "code": 5001, "perCase": null, "packNote": null}, {"abbr": "8ガキ", "name": "板氷（8ガキ）", "code": 5001, "perCase": null, "packNote": null}, {"abbr": "ノーカット", "name": "板氷（ノーカット）", "code": 5001, "perCase": null, "packNote": null}, {"abbr": "slice", "name": "スライス", "code": null, "perCase": null, "packNote": null}, {"abbr": "特カット", "name": "特カット", "code": null, "perCase": null, "packNote": null}, {"abbr": "B3", "name": "ブロック3本線（黄テープ1貫）", "code": 5007, "perCase": 4, "packNote": null}, {"abbr": "B1", "name": "ブロック1本線", "code": 5115, "perCase": null, "packNote": null}, {"abbr": "半貫", "name": "半貫", "code": null, "perCase": null, "packNote": null}, {"abbr": "升", "name": "升形氷器", "code": 5029, "perCase": null, "packNote": null}, {"abbr": "か", "name": "かちわり3kg", "code": 5041, "perCase": 4, "packNote": null}, {"abbr": "駒野か", "name": "駒野かちわり3kg", "code": 5041, "perCase": 4, "packNote": null}, {"abbr": "透明か", "name": "透明か", "code": null, "perCase": null, "packNote": null}, {"abbr": "か4kg", "name": "かちわり4kg/3", "code": 5188, "perCase": null, "packNote": null}, {"abbr": "ロン", "name": "ロングアイス", "code": 5114, "perCase": null, "packNote": null}, {"abbr": "ロン30", "name": "ロングアイス30個", "code": 5270, "perCase": 4, "packNote": null}, {"abbr": "11cm", "name": "11cmロングアイス", "code": null, "perCase": null, "packNote": null}, {"abbr": "10cm", "name": "10cmロングアイス", "code": null, "perCase": null, "packNote": null}, {"abbr": "ジェ", "name": "ジェムアイス30個", "code": 5038, "perCase": 4, "packNote": null}, {"abbr": "60", "name": "丸氷（60mm/20入）", "code": 5009, "perCase": 5, "packNote": "20個入り"}, {"abbr": "65", "name": "丸氷（65mm/3入）", "code": 5071, "perCase": 32, "packNote": "3個入り"}, {"abbr": "65P", "name": "丸氷（65mm/3入/16P 48個）", "code": 5256, "perCase": null, "packNote": null}, {"abbr": "60箱", "name": "丸氷（60mm/箱）", "code": 5175, "perCase": null, "packNote": null}, {"abbr": "キュ", "name": "ダイヤアイス（2kg）袋", "code": 5224, "perCase": 6, "packNote": null}, {"abbr": "キュ箱", "name": "ダイヤアイス（2kg/6）箱", "code": 5113, "perCase": null, "packNote": null}, {"abbr": "Mダ", "name": "Mダイヤアイス（5×5×5）", "code": 5076, "perCase": null, "packNote": "18個入り"}, {"abbr": "Mダ箱", "name": "Mダイヤアイス（144入/箱）", "code": 5268, "perCase": null, "packNote": null}, {"abbr": "Lダ", "name": "Lダイヤアイス（6×6×6）", "code": 5016, "perCase": null, "packNote": "24個入り"}, {"abbr": "4.5ダ", "name": "4.5ダイヤ", "code": null, "perCase": null, "packNote": null}, {"abbr": "特注ダ", "name": "特注ダイヤアイス", "code": 5095, "perCase": null, "packNote": null}, {"abbr": "クラ", "name": "クラッシュアイス（1.25kg/10）", "code": 5133, "perCase": 10, "packNote": null}, {"abbr": "DRY", "name": "ドライアイス", "code": 6001, "perCase": null, "packNote": null}, {"abbr": "おいしい氷", "name": "おいしい氷（1kg/12入）", "code": 5265, "perCase": null, "packNote": null}, {"abbr": "おいしい氷2kg", "name": "おいしい氷 2kg/6", "code": 5109, "perCase": null, "packNote": null}, {"abbr": "彫刻", "name": "彫刻用氷", "code": 5045, "perCase": null, "packNote": null}, {"abbr": "馬目（小）", "name": "備長炭 馬目（小）（上土佐備長炭12kg）", "code": 3052, "perCase": null, "packNote": null}, {"abbr": "小丸", "name": "備長炭 小丸（上土佐備長炭12kg）", "code": 3053, "perCase": null, "packNote": null}, {"abbr": "細丸", "name": "備長炭 細丸（上土佐備長炭12kg）", "code": 3054, "perCase": null, "packNote": null}, {"abbr": "徳小丸", "name": "備長炭 徳小丸（上土佐備長炭12kg）", "code": 3055, "perCase": null, "packNote": null}, {"abbr": "その他", "name": "その他", "code": null, "perCase": null, "packNote": null}], "STORES": [{"no": 1, "column": 1, "name": "龍山？", "fixed": ["8切", "ジェ"]}, {"no": 2, "column": 1, "name": "Chi-Fu", "fixed": ["か"]}, {"no": 3, "column": 1, "name": "KIZASHI", "fixed": ["B1"], "note": "現金"}, {"no": 4, "column": 1, "name": "プラトン", "fixed": ["8切"], "note": "現金"}, {"no": 5, "column": 1, "name": "マウンテン", "fixed": ["8ガキ"], "note": "カット"}, {"no": 6, "column": 1, "name": "かんな月", "fixed": ["60"]}, {"no": 7, "column": 1, "name": "ビバハウス", "fixed": ["8切"], "note": "オーダーカット？"}, {"no": 8, "column": 1, "name": "エブリワンズ チャットハウス？", "fixed": ["ロン"]}, {"no": 9, "column": 1, "name": "？（2017？）", "fixed": ["slice"]}, {"no": 10, "column": 1, "name": "ディオン", "fixed": ["特カット"], "note": "現金"}, {"no": 11, "column": 1, "name": "ロージュ", "fixed": ["6切", "か"]}, {"no": 12, "column": 1, "name": "おつる", "fixed": ["8切", "クラ"]}, {"no": 13, "column": 1, "name": "燦水", "fixed": ["ジェ", "B3"]}, {"no": 14, "column": 1, "name": "樽宮酒類食品？", "fixed": ["おいしい氷", "4ガキ"], "note": "現金"}, {"no": 15, "column": 1, "name": "寿司秋野", "fixed": ["特カット裏"], "note": "ネタ"}, {"no": 16, "column": 1, "name": "JIS梅田", "fixed": []}, {"no": 17, "column": 1, "name": "バーライフ？", "fixed": ["ガキガキ"]}, {"no": 18, "column": 1, "name": "Fujiya1935", "fixed": ["B1", "クラ", "か"]}, {"no": 19, "column": 1, "name": "ハイランズ", "fixed": ["8切"]}, {"no": 20, "column": 1, "name": "ハーブリッジ？", "fixed": ["6切"]}, {"no": 21, "column": 1, "name": "レディソウル", "fixed": ["特ダ"]}, {"no": 22, "column": 1, "name": "Bar ALBA", "fixed": ["ノーカット", "Lダ"]}, {"no": 23, "column": 1, "name": "鳥仙", "fixed": ["6切"]}, {"no": 24, "column": 1, "name": "ロックノース", "fixed": ["8切"]}, {"no": 25, "column": 1, "name": "一心はなれ", "fixed": ["透明か"]}, {"no": 26, "column": 1, "name": "ホワイトラビット", "fixed": ["8切り？"]}, {"no": 27, "column": 1, "name": "ワンダーメント？", "fixed": ["6ガキ"]}, {"no": 28, "column": 1, "name": "中西金属", "fixed": ["DRY"]}, {"no": 29, "column": 1, "name": "キヤノン？", "fixed": ["DRY"]}, {"no": 30, "column": 1, "name": "こばちや", "fixed": ["DRY"]}, {"no": 31, "column": 1, "name": "UG宇都宮", "fixed": ["DRY"]}, {"no": 32, "column": 1, "name": "null", "fixed": ["6切"]}, {"no": 33, "column": 1, "name": "フレカンテ", "fixed": ["ロン", "60", "ジェ"]}, {"no": 34, "column": 2, "name": "Bloody Angle", "fixed": ["65", "クラ"]}, {"no": 35, "column": 2, "name": "バッカス", "fixed": ["ジェ", "ロン", "Lダ"]}, {"no": 36, "column": 2, "name": "MORITA BAR", "fixed": ["ノーカット", "透明か"]}, {"no": 37, "column": 2, "name": "BAR JIJI", "fixed": ["ロン"]}, {"no": 38, "column": 2, "name": "BAR PLUS L？", "fixed": ["8ガキ", "ジェ", "60"]}, {"no": 39, "column": 2, "name": "BAR フローリック シャルニーズ？（抹消あり）", "fixed": ["8ガキ", "ジェ", "60"]}, {"no": 40, "column": 2, "name": "ティ＆セン", "fixed": ["ロン", "60"]}, {"no": 41, "column": 2, "name": "BAR RUSKA", "fixed": ["4ガキ", "ロン", "Lダ"]}, {"no": 42, "column": 2, "name": "Bee", "fixed": ["Mダ", "か"], "note": "現金"}, {"no": 43, "column": 2, "name": "フォートホース", "fixed": ["slice"]}, {"no": 44, "column": 2, "name": "アストーレ", "fixed": ["キュ", "ロン"]}, {"no": 45, "column": 2, "name": "ZUMON", "fixed": ["8切", "60"]}, {"no": 46, "column": 2, "name": "門", "fixed": ["か"]}, {"no": 47, "column": 2, "name": "BAR天五屋", "fixed": ["65"], "note": "ビニール袋に入れる"}, {"no": 48, "column": 2, "name": "コッペ フル", "fixed": ["か"]}, {"no": 49, "column": 2, "name": "寿司処しん", "fixed": ["か"], "note": "現金"}, {"no": 50, "column": 2, "name": "BAR ハ（エイト）", "fixed": ["6切"]}, {"no": 51, "column": 2, "name": "king of kings", "fixed": ["60"], "note": "現金"}, {"no": 52, "column": 2, "name": "アトリエカフェ森？", "fixed": ["6切"]}, {"no": 53, "column": 2, "name": "中山商事", "fixed": ["DRY"]}, {"no": 54, "column": 2, "name": "千鳥屋宗家 大阪本店", "fixed": ["4ガキ"]}, {"no": 55, "column": 2, "name": "オリーブ ラウンジ", "fixed": ["B1"]}, {"no": 56, "column": 2, "name": "KIJI", "fixed": ["B1"]}, {"no": 57, "column": 2, "name": "Laugh & Get Fat", "fixed": ["60", "ロン"]}, {"no": 58, "column": 2, "name": "キャッテゴーリー？", "fixed": ["か", "60", "ロン"]}, {"no": 59, "column": 2, "name": "トルクーヘン", "fixed": ["B1"]}, {"no": 60, "column": 2, "name": "ライオンハートF", "fixed": ["6切"]}, {"no": 61, "column": 2, "name": "和酒ひなた", "fixed": []}, {"no": 62, "column": 2, "name": "WANCAFE", "fixed": ["B1"], "note": "現金"}, {"no": 63, "column": 2, "name": "ウイスキー フォーク", "fixed": ["ロン", "65", "60"]}, {"no": 64, "column": 2, "name": "わか屋", "fixed": ["ノーカット"]}, {"no": 65, "column": 2, "name": "ル 天満橋", "fixed": ["か", "65"]}, {"no": 66, "column": 2, "name": "ビストロ ハシ", "fixed": ["半貫"]}, {"no": 67, "column": 3, "name": "035Sessions", "fixed": ["か", "Mダ", "ロン", "65"]}, {"no": 68, "column": 3, "name": "どら猫ロック", "fixed": ["ロン", "ジェ"]}, {"no": 69, "column": 3, "name": "ダブルツリー byヒルトン大阪城", "fixed": ["DRY", "か"]}, {"no": 70, "column": 3, "name": "アット＠ JPカフェ", "fixed": ["B1"]}, {"no": 71, "column": 3, "name": "moment", "fixed": ["ロン", "65", "ジェ"]}, {"no": 72, "column": 3, "name": "FUN2", "fixed": ["か", "クラ"]}, {"no": 73, "column": 3, "name": "Courir dans le ciel", "fixed": ["駒野か", "60"]}, {"no": 74, "column": 3, "name": "燦 大阪", "fixed": ["駒野か", "60"]}, {"no": 75, "column": 3, "name": "バーディナ大阪", "fixed": ["Mダ", "ロン"]}, {"no": 76, "column": 3, "name": "大阪ステーションホテル", "fixed": ["か", "DRY"]}, {"no": 77, "column": 3, "name": "焔 第3ビル", "fixed": ["か", "60"]}, {"no": 78, "column": 3, "name": "M PRIME", "fixed": ["か？"]}, {"no": 79, "column": 3, "name": "GUCCI", "fixed": ["か", "ロン", "Mダ"]}, {"no": 80, "column": 3, "name": "ヒルトンプラザ ウエスト", "fixed": ["駒野か", "60"]}, {"no": 81, "column": 3, "name": "焔 OBP", "fixed": ["駒野か", "60"]}, {"no": 82, "column": 3, "name": "ZEX WEST The BAR", "fixed": ["駒野か", "60"]}, {"no": 83, "column": 3, "name": "ZEX WEST AN？", "fixed": ["駒野か", "60"]}, {"no": 84, "column": 3, "name": "ZEX WEST SALVATORE", "fixed": ["駒野か", "60"]}, {"no": 85, "column": 3, "name": "ビルボードライブ", "fixed": ["65"]}, {"no": 86, "column": 3, "name": "叙々苑", "fixed": ["か", "60"]}, {"no": 87, "column": 3, "name": "なだ万帝国H", "fixed": ["か", "60"]}, {"no": 88, "column": 3, "name": "なだ万茶寮", "fixed": ["か", "60"]}, {"no": 89, "column": 3, "name": "泰豊宮", "fixed": ["板氷", "ジェ"]}, {"no": 90, "column": 3, "name": "コートヤード マリオット", "fixed": ["B3", "60"]}, {"no": 91, "column": 3, "name": "ワシントンホテル？", "fixed": ["か", "60"]}, {"no": 92, "column": 3, "name": "ワシントンホテル？", "fixed": ["か", "60"]}, {"no": 93, "column": 3, "name": "ヒルトン 大阪？", "fixed": ["60", "ロン"]}, {"no": 94, "column": 3, "name": "BOX cafe&space", "fixed": ["B1", "DRY"]}, {"no": 95, "column": 3, "name": "ケラケラ", "fixed": ["か"]}, {"no": 96, "column": 3, "name": "赤とんぼ", "fixed": ["か"]}, {"no": 97, "column": 3, "name": "コンラッド", "fixed": ["Mダ", "炭"]}, {"no": 98, "column": 3, "name": "皆？", "fixed": ["キュ", "65"]}, {"no": 99, "column": 3, "name": "ふくらめ（手書き）", "fixed": ["か"]}, {"no": 100, "column": 3, "name": "ハンイチ？（手書き）", "fixed": ["か"]}, {"no": 101, "column": 4, "name": "ヒルトン？", "fixed": ["か"]}, {"no": 102, "column": 4, "name": "ヒルトン？", "fixed": ["DRY"]}, {"no": 103, "column": 4, "name": "ヒルトン Bar my PLACE", "fixed": ["か", "65", "ロン"]}, {"no": 104, "column": 4, "name": "阪急インター？", "fixed": ["ジェ"]}, {"no": 105, "column": 4, "name": "阪急インター？", "fixed": ["か", "DRY"]}, {"no": 106, "column": 4, "name": "阪急インター ちゃやまち", "fixed": ["か", "B3"]}, {"no": 107, "column": 4, "name": "阪急インター？", "fixed": ["か", "60"]}, {"no": 108, "column": 4, "name": "心斎橋ミツヤ 京阪モール店", "fixed": ["4ガキ"]}, {"no": 109, "column": 4, "name": "心斎橋ミツヤ 京阪キューズモール店", "fixed": ["4ガキ"]}]};
+var PRODUCTS = DATA.PRODUCTS, STORES = DATA.STORES;
+var PRODUCT_MAP = {};
+PRODUCTS.forEach(function(p){ PRODUCT_MAP[p.abbr] = p; });
+function productIndex(abbr){
+  for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].abbr === abbr) return i;
+  return PRODUCTS.length;
+}
+var ITA = { "板氷":1, "4ガキ":1, "8切":1, "6切":1, "6ガキ":1, "8ガキ":1, "ノーカット":1 };
+function isIta(p){ return !!ITA[p]; }
+function caseText(abbr, qty){
+  var def = PRODUCT_MAP[abbr];
+  if (!def || def.perCase == null || qty <= 0) return null;
+  var cases = Math.floor(qty / def.perCase), rest = qty % def.perCase;
+  if (cases === 0) return null;
+  return rest === 0 ? cases + "ケース" : cases + "ケース＋" + rest;
+}
+function caseLabelHTML(text){
+  var i = text.indexOf("＋");
+  if (i < 0) return '<span style="white-space:nowrap">' + esc(text) + "</span>";
+  return '<span style="white-space:nowrap">' + esc(text.slice(0, i)) +
+    '＋<span class="case-rest">' + esc(text.slice(i + 1)) + "</span></span>";
+}
+function yen(n){ return "¥" + Math.round(n).toLocaleString("ja-JP"); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+function pad(n){ return String(n).padStart(2, "0"); }
+function todayLocal(){
+  var d = new Date();
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+function parseDate(iso){
+  var a = iso.split("-").map(Number);
+  return new Date(a[0], a[1] - 1, a[2]);
+}
+function toIso(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function shiftDate(iso, delta){
+  var d = parseDate(iso); d.setDate(d.getDate() + delta); return toIso(d);
+}
+function dateLabel(iso){
+  var d = parseDate(iso);
+  return (d.getMonth() + 1) + "月" + d.getDate() + "日（" + WEEKDAYS[d.getDay()] + "）";
+}
+function clampQty(n){
+  if (isNaN(n)) return 0;
+  return Math.min(9999, Math.max(0, Math.floor(n)));
+}
+/* ---------------- 保存（端末内）と共有（注文だけ） ---------------- */
+var LS_SHARED = "nippyo1line.shared.v1";   /* 最後に見た共有注文の控え（日付ごと） */
+var LS_LOCAL = "nippyo1line.local.v1";     /* チェック・報告時間（日付ごと） */
+var LS_PRICES = "nippyo1line.prices.v1";   /* 手動登録の単価 店舗No:商品 */
+var LS_PENDING = "nippyo1line.pending.v1"; /* 未送信の共有変更 */
+function loadJSON(key, fallback){
+  try {
+    var raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) { return fallback; }
+}
+function saveJSON(key, value){
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+}
+var sharedCache = loadJSON(LS_SHARED, {});
+var localDays = loadJSON(LS_LOCAL, {});
+var prices = loadJSON(LS_PRICES, {});
+var pendingOps = loadJSON(LS_PENDING, []);
+if (!Array.isArray(pendingOps)) pendingOps = [];
+
+function emptyShared(){ return { lines: {}, temp: {} }; }
+function defaultLocal(){
+  return { load: [], delivery: [], report: [],
+           planned: "15:00", clock: "", kind: "予定時間" };
+}
+var state = {
+  tab: "order",
+  date: todayLocal(),
+  calendarOpen: false,
+  calMonth: null,
+  query: "",
+  column: 0,
+  openNo: null,
+  extras: {},
+  addSel: "",
+  addNotice: null,
+  highlight: null,
+  formOpen: false,
+  newName: "", newPlace: "", newNote: "", nameError: null,
+  confirmDeleteNo: null,
+  priceEditKey: null,
+  endText: null,
+  copied: false, copyFailed: false,
+  shot: false, shotClose: false,
+  syncError: false
+};
+function shared(){ return sharedCache[state.date] || emptyShared(); }
+function local(){
+  if (!localDays[state.date]) localDays[state.date] = defaultLocal();
+  return localDays[state.date];
+}
+function saveSharedCache(){ saveJSON(LS_SHARED, sharedCache); }
+function saveLocal(){ saveJSON(LS_LOCAL, localDays); }
+function savePrices(){ saveJSON(LS_PRICES, prices); }
+function savePending(){ saveJSON(LS_PENDING, pendingOps); }
+function priceFor(no, product){
+  var v = prices[no + ":" + product];
+  return typeof v === "number" && v > 0 ? v : null;
+}
+
+/* Firebase Realtime Database REST。ニッピョウ3は orders/<日付> を使うので、
+   ニッピョウ1は orders/n1-<日付> に分けて混ざらないようにする。
+   共有側の形: { lines:{<店舗No>:{<商品>:数量}}, temp:{<店舗No>:{name,place,note}} } */
+var FB_BASE = "https://genba-check-nippyo3-default-rtdb.asia-southeast1.firebasedatabase.app";
+function fbUrl(date, suffix){
+  return FB_BASE + "/orders/n1-" + date + (suffix ? "/" + suffix : "") + ".json";
+}
+/* 商品名をFirebaseのキーにできる形へ（「4.5ダ」のピリオド等） */
+function encKey(s){
+  return String(s).replace(/%/g, "%25").replace(/\./g, "%2E").replace(/\$/g, "%24")
+    .replace(/#/g, "%23").replace(/\[/g, "%5B").replace(/\]/g, "%5D").replace(/\//g, "%2F");
+}
+function decKey(s){
+  return String(s).replace(/%2F/gi, "/").replace(/%5D/gi, "]").replace(/%5B/gi, "[")
+    .replace(/%23/gi, "#").replace(/%24/gi, "$").replace(/%2E/gi, ".").replace(/%25/gi, "%");
+}
+function normalizeShared(val){
+  var out = emptyShared();
+  if (!val || typeof val !== "object") return out;
+  var lines = val.lines || {};
+  Object.keys(lines).forEach(function(no){
+    var prods = {};
+    Object.keys(lines[no] || {}).forEach(function(ep){
+      var qty = clampQty(Number(lines[no][ep]));
+      if (qty > 0) prods[decKey(ep)] = qty;
+    });
+    if (Object.keys(prods).length) out.lines[no] = prods;
+  });
+  var temp = val.temp || {};
+  if (Array.isArray(temp)) {
+    temp.forEach(function(t){
+      if (t && t.no != null)
+        out.temp[t.no] = { name: String(t.name || ""), place: String(t.place || ""),
+                           note: String(t.note || "") };
+    });
+  } else {
+    Object.keys(temp).forEach(function(no){
+      var t = temp[no] || {};
+      out.temp[no] = { name: String(t.name || ""), place: String(t.place || ""),
+                       note: String(t.note || "") };
+    });
+  }
+  return out;
+}
+/* 未送信の変更を、共有側から受け取った注文の上に重ねる（自分の入力を消さない） */
+function applyPending(date, data){
+  pendingOps.forEach(function(op){
+    if (op.date !== date) return;
+    var parts = op.suffix.split("/");
+    if (parts[0] === "lines" && parts.length === 3) {
+      var no = parts[1], p = decKey(decodeURIComponent(parts[2]));
+      if (op.value > 0) {
+        if (!data.lines[no]) data.lines[no] = {};
+        data.lines[no][p] = op.value;
+      } else if (data.lines[no]) {
+        delete data.lines[no][p];
+        if (!Object.keys(data.lines[no]).length) delete data.lines[no];
+      }
+    } else if (parts[0] === "lines" && parts.length === 2) {
+      if (op.value == null) delete data.lines[parts[1]];
+    } else if (parts[0] === "temp" && parts.length === 2) {
+      if (op.value == null) delete data.temp[parts[1]];
+      else data.temp[parts[1]] = op.value;
+    }
+  });
+  return data;
+}
+var flushing = false;
+function queueOp(date, suffix, value){
+  /* 同じ場所への変更は最後の1件だけ残す */
+  pendingOps = pendingOps.filter(function(op){
+    return !(op.date === date && op.suffix === suffix);
+  });
+  pendingOps.push({ date: date, suffix: suffix, value: value });
+  savePending();
+  flushPending();
+}
+function flushPending(){
+  if (flushing || !pendingOps.length) return;
+  flushing = true;
+  var op = pendingOps[0];
+  var init = op.value == null
+    ? { method: "DELETE" }
+    : { method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(op.value) };
+  fetch(fbUrl(op.date, op.suffix), init).then(function(res){
+    if (!res.ok) throw new Error("http " + res.status);
+    pendingOps = pendingOps.filter(function(o){ return o !== op; });
+    savePending();
+    if (state.syncError) { state.syncError = false; render(); }
+    flushing = false;
+    flushPending();
+  }).catch(function(){
+    flushing = false;
+    if (!state.syncError) { state.syncError = true; render(); }
+    /* 失敗した変更は残して、次の定期送信で再試行する */
+  });
+}
+var pollSeq = 0;
+function pollShared(){
+  var date = state.date, seq = ++pollSeq;
+  fetch(fbUrl(date, "")).then(function(res){
+    if (!res.ok) throw new Error("http " + res.status);
+    return res.json();
+  }).then(function(val){
+    if (seq !== pollSeq || date !== state.date) return;
+    var next = applyPending(date, normalizeShared(val));
+    var prevJson = JSON.stringify(sharedCache[date] || emptyShared());
+    sharedCache[date] = next;
+    saveSharedCache();
+    if (state.syncError && !pendingOps.length) state.syncError = false;
+    if (JSON.stringify(next) !== prevJson) renderShared();
+    else if (state.syncError === false) renderBannerOnly();
+  }).catch(function(){
+    /* 通信できないときは最後に見た注文をそのまま出す（消さない） */
+    if (date !== state.date) return;
+    if (!state.syncError) { state.syncError = true; render(); }
+  });
+}
+function isEditingInput(){
+  var a = document.activeElement;
+  if (!a || !a.tagName) return false;
+  if (a.tagName === "INPUT" || a.tagName === "SELECT" || a.tagName === "TEXTAREA")
+    return a.type !== "checkbox";
+  return false;
+}
+var renderDeferred = false;
+function renderShared(){
+  if (isEditingInput()) { renderDeferred = true; return; }
+  render();
+}
+function renderBannerOnly(){
+  var el = document.getElementById("sync-banner");
+  if (el && !pendingOps.length && !state.syncError) el.remove();
+}
+document.addEventListener("focusout", function(){
+  if (renderDeferred) {
+    setTimeout(function(){
+      if (renderDeferred && !isEditingInput()) { renderDeferred = false; render(); }
+    }, 50);
+  }
+});
+
+/* ---------------- 注文データの読み取り ---------------- */
+function ordersList(){
+  var out = [], lines = shared().lines;
+  Object.keys(lines).forEach(function(no){
+    Object.keys(lines[no]).forEach(function(p){
+      if (lines[no][p] > 0) out.push({ store_no: Number(no), product: p, qty: lines[no][p] });
+    });
+  });
+  out.sort(function(a, b){
+    return a.store_no - b.store_no || productIndex(a.product) - productIndex(b.product);
+  });
+  return out;
+}
+function qtyOf(no, p){
+  var lines = shared().lines;
+  return (lines[no] && lines[no][p]) || 0;
+}
+function tempStores(){
+  var temp = shared().temp;
+  return Object.keys(temp).map(function(no){
+    return { no: Number(no), name: temp[no].name, place: temp[no].place || "",
+             note: temp[no].note || "", temp: true, fixed: [] };
+  }).sort(function(a, b){ return a.no - b.no; });
+}
+function displayStores(){
+  return STORES.map(function(s){
+    return { no: s.no, name: s.name, place: "", note: s.note || "",
+             temp: false, fixed: s.fixed, column: s.column };
+  }).concat(tempStores());
+}
+function storeByNo(no){
+  var all = displayStores();
+  for (var i = 0; i < all.length; i++) if (all[i].no === no) return all[i];
+  return null;
+}
+function ordersByStore(){
+  var map = {};
+  ordersList().forEach(function(o){
+    if (!map[o.store_no]) map[o.store_no] = [];
+    map[o.store_no].push({ product: o.product, qty: o.qty });
+  });
+  return map;
+}
+function productTotals(){
+  var map = {};
+  ordersList().forEach(function(o){ map[o.product] = (map[o.product] || 0) + o.qty; });
+  return Object.keys(map).map(function(p){ return { product: p, qty: map[p] }; })
+    .sort(function(a, b){ return productIndex(a.product) - productIndex(b.product); });
+}
+function setLine(no, p, qty){
+  qty = clampQty(qty);
+  if (!sharedCache[state.date]) sharedCache[state.date] = emptyShared();
+  var data = sharedCache[state.date];
+  if (!data.lines[no]) data.lines[no] = {};
+  if (qty > 0) data.lines[no][p] = qty; else delete data.lines[no][p];
+  if (!Object.keys(data.lines[no]).length) delete data.lines[no];
+  saveSharedCache();
+  queueOp(state.date, "lines/" + no + "/" + encodeURIComponent(encKey(p)),
+          qty > 0 ? qty : null);
+  render();
+}
+function upsertTemp(t){
+  if (!sharedCache[state.date]) sharedCache[state.date] = emptyShared();
+  sharedCache[state.date].temp[t.no] = { name: t.name, place: t.place, note: t.note };
+  saveSharedCache();
+  queueOp(state.date, "temp/" + t.no, { name: t.name, place: t.place, note: t.note });
+}
+function deleteTemp(no){
+  if (!sharedCache[state.date]) sharedCache[state.date] = emptyShared();
+  delete sharedCache[state.date].temp[no];
+  delete sharedCache[state.date].lines[no];
+  saveSharedCache();
+  queueOp(state.date, "temp/" + no, null);
+  queueOp(state.date, "lines/" + no, null);
+  var l = local();
+  l.delivery = l.delivery.filter(function(n){ return n !== no; });
+  saveLocal();
+}
+/* ---------------- 画面 ---------------- */
+var TAB_ICONS = {
+  order: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  load: '<path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>',
+  delivery: '<path d="M2 6h12v11H2z"/><path d="M14 10h4l4 4v3h-8"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',
+  sales: '<path d="m6 4 6 7 6-7"/><path d="M12 11v9"/><path d="M8 14h8"/><path d="M8 17.5h8"/>',
+  report: '<path d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4"/><path d="M9 12h6"/><path d="M9 16h6"/>',
+  summary: '<path d="m22 2-11 11"/><path d="M22 2 15 22l-4-9-9-4Z"/>'
+};
+var TABS = [
+  { key: "order", label: "注文入力" }, { key: "load", label: "積込" },
+  { key: "delivery", label: "配送" }, { key: "sales", label: "売上" },
+  { key: "report", label: "日報" }, { key: "summary", label: "報告" }
+];
+function progressHTML(done, total){
+  var pct = total === 0 ? 0 : Math.round(done / total * 100);
+  return '<div class="progress" role="progressbar" aria-valuenow="' + done +
+    '" aria-valuemin="0" aria-valuemax="' + total + '"><div style="width:' + pct + '%"></div></div>';
+}
+function savedDates(){
+  var set = {};
+  Object.keys(sharedCache).forEach(function(d){
+    var s = sharedCache[d];
+    if (s && (Object.keys(s.lines || {}).length || Object.keys(s.temp || {}).length)) set[d] = 1;
+  });
+  Object.keys(localDays).forEach(function(d){
+    var l = localDays[d];
+    if (l && ((l.load || []).length || (l.delivery || []).length || (l.report || []).length)) set[d] = 1;
+  });
+  return set;
+}
+function calendarHTML(){
+  var d0 = parseDate(state.date);
+  var month = state.calMonth || { y: d0.getFullYear(), m: d0.getMonth() };
+  var today = todayLocal(), saved = savedDates();
+  var startOffset = new Date(month.y, month.m, 1).getDay();
+  var daysInMonth = new Date(month.y, month.m + 1, 0).getDate();
+  var h = '<div class="modal" role="dialog" aria-modal="true" aria-label="日付を選ぶ" data-act="cal-close">';
+  h += '<div class="box" data-stop="1">';
+  h += '<div style="display:flex;align-items:center;gap:.5rem">';
+  h += '<button type="button" class="daynav" aria-label="前の月" data-act="cal-prev">‹</button>';
+  h += '<div style="flex:1;text-align:center;font-size:1.125rem;font-weight:700">' +
+       month.y + "年" + (month.m + 1) + "月</div>";
+  h += '<button type="button" class="daynav" aria-label="次の月" data-act="cal-next">›</button></div>';
+  h += '<div style="margin-top:.5rem;display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:.75rem;font-weight:700">';
+  WEEKDAYS.forEach(function(w, i){
+    var color = i === 0 ? "#dc2626" : i === 6 ? "#2563eb" : "var(--dim)";
+    h += '<span style="padding:.25rem 0;color:' + color + '">' + w + "</span>";
+  });
+  h += '</div><div class="calgrid">';
+  for (var i = 0; i < startOffset; i++) h += "<span></span>";
+  for (var day = 1; day <= daysInMonth; day++) {
+    var iso = toIso(new Date(month.y, month.m, day));
+    var cls = iso === state.date ? "sel" : iso === today ? "today" : "";
+    h += '<button type="button" class="' + cls + ' num" aria-label="' + dateLabel(iso) +
+      'を選ぶ" aria-pressed="' + (iso === state.date) + '" data-act="cal-pick" data-date="' + iso + '">' +
+      day + (saved[iso] ? '<span class="dot" aria-hidden="true"></span>' : "") + "</button>";
+  }
+  h += '</div><div style="margin-top:.5rem;display:flex;align-items:center;gap:.5rem">';
+  h += '<span style="flex:1;font-size:.75rem;color:var(--dim)">●は保存済みの日</span>';
+  h += '<button type="button" class="btn ghost" style="height:2.75rem;padding:0 1rem" data-act="cal-pick" data-date="' + today + '">今日へ</button>';
+  h += '<button type="button" class="btn primary" style="height:2.75rem;padding:0 1rem" data-act="cal-close">閉じる</button>';
+  h += "</div></div></div>";
+  return h;
+}
+function render(){
+  var body = "";
+  if (state.tab === "order") body = orderTabHTML();
+  else if (state.tab === "load") body = loadTabHTML();
+  else if (state.tab === "delivery") body = deliveryTabHTML();
+  else if (state.tab === "sales") body = salesTabHTML();
+  else if (state.tab === "report") body = reportTabHTML();
+  else body = summaryTabHTML();
+
+  var h = '<header class="top"><div class="row">';
+  h += '<button type="button" class="daynav" aria-label="前の日" data-act="day-prev">‹</button>';
+  h += '<button type="button" class="datebtn" aria-label="日付を変更（現在 ' + dateLabel(state.date) +
+    '）" aria-haspopup="dialog" data-act="cal-open">';
+  h += '<span class="d">' + dateLabel(state.date) +
+    '<span aria-hidden="true" style="margin-left:.25rem;font-size:1rem;color:var(--dim)">▾</span></span>';
+  h += '<span class="iso num">ニッピョウ1　' + state.date + "</span></button>";
+  h += '<button type="button" class="daynav" aria-label="次の日" data-act="day-next">›</button>';
+  h += "</div></header>";
+  if (state.calendarOpen) h += calendarHTML();
+  h += "<main>";
+  if (pendingOps.length || state.syncError) {
+    h += '<div class="banner" id="sync-banner" role="status">' +
+      (pendingOps.length
+        ? "通信できないため、注文の変更をまだ送れていません。つながったら自動で送ります。"
+        : "通信できないため、最後に見た注文を表示しています。") + "</div>";
+  }
+  h += body + "</main>";
+  h += '<nav class="tabs" aria-label="画面切り替え"><div class="grid">';
+  TABS.forEach(function(t){
+    h += '<button type="button" class="' + (state.tab === t.key ? "on" : "") + '"' +
+      (state.tab === t.key ? ' aria-current="page"' : "") +
+      ' data-act="tab" data-tab="' + t.key + '">' +
+      '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + TAB_ICONS[t.key] +
+      "</svg><span>" + t.label + "</span></button>";
+  });
+  h += "</div></nav>";
+  if (state.shot) h += shotHTML();
+  document.getElementById("app").innerHTML = h;
+  if (state.tab === "summary") fitReport();
+  if (state.shot) fitShot();
+  if (state.highlight) {
+    var row = document.querySelector('[data-row="' + CSS.escape(state.highlight) + '"]');
+    if (row) row.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+}
+function goToDate(d){
+  state.date = d;
+  state.openNo = null; state.confirmDeleteNo = null; state.priceEditKey = null;
+  state.endText = null; state.formOpen = false; state.nameError = null;
+  state.calendarOpen = false; state.calMonth = null; state.addSel = ""; state.addNotice = null;
+  render();
+  pollShared();
+}
+
+/* ---------------- 注文入力 ---------------- */
+function storeRows(store){
+  var seen = {}, out = [], rest = [];
+  store.fixed.forEach(function(p){
+    if (!seen[p]) { seen[p] = 1; out.push(p); }
+  });
+  (state.extras[store.no] || []).forEach(function(p){
+    if (!seen[p]) { seen[p] = 1; rest.push(p); }
+  });
+  var lines = shared().lines[store.no] || {};
+  Object.keys(lines).forEach(function(p){
+    if (!seen[p]) { seen[p] = 1; rest.push(p); }
+  });
+  rest.sort(function(a, b){ return productIndex(a) - productIndex(b); });
+  return out.concat(rest);
+}
+function storeEditorHTML(store){
+  var h = '<div class="editor">';
+  if (store.temp) {
+    h += '<div style="margin-bottom:.75rem;border-radius:.75rem;background:var(--bg);padding:.75rem">';
+    h += '<div class="field"><label for="temp-name-' + store.no + '">店名</label>';
+    h += '<input id="temp-name-' + store.no + '" type="text" maxlength="40" value="' +
+      esc(store.name) + '" data-temp-field="name" style="background:var(--surface)"></div>';
+    h += '<div style="margin-top:.5rem;display:flex;gap:.5rem">';
+    h += '<span class="field" style="flex:1;min-width:0"><label for="temp-place-' + store.no + '">場所（任意）</label>';
+    h += '<input id="temp-place-' + store.no + '" type="text" maxlength="40" placeholder="例：3F、B1" value="' +
+      esc(store.place) + '" data-temp-field="place" style="background:var(--surface)"></span>';
+    h += '<span class="field" style="flex:1;min-width:0"><label for="temp-note-' + store.no + '">メモ（任意）</label>';
+    h += '<input id="temp-note-' + store.no + '" type="text" maxlength="80" placeholder="例：現金、伝票なし" value="' +
+      esc(store.note) + '" data-temp-field="note" style="background:var(--surface)"></span></div>';
+    h += '<p class="small b" role="alert" id="temp-name-error" style="display:none;margin:.25rem 0 0;color:var(--red)">店名を入れてください。</p>';
+    h += '<button type="button" class="btn primary" style="margin-top:.75rem;height:2.75rem;width:100%" data-act="temp-save" data-no="' +
+      store.no + '">店名・場所・メモを保存</button></div>';
+  }
+  var rows = storeRows(store);
+  var subtotal = 0, pricedLines = 0, unpricedLines = 0;
+  h += '<ul class="plain" style="display:flex;flex-direction:column;gap:.75rem">';
+  rows.forEach(function(p){
+    var def = PRODUCT_MAP[p], qty = qtyOf(store.no, p), price = priceFor(store.no, p);
+    if (qty > 0) {
+      if (price != null) { subtotal += price * qty; pricedLines++; }
+      else unpricedLines++;
+    }
+    var sub = def ? def.name : "シート表記のまま（未確定）";
+    if (def && def.perCase) sub += "（" + def.perCase + "袋=1ケース）";
+    else if (def && def.packNote) sub += "（" + def.packNote + "）";
+    if (isIta(p)) sub += "（1つ＝半枚）";
+    h += '<li class="qtyrow' + (state.highlight === store.no + ":" + p ? " hl" : "") +
+      '" data-row="' + esc(store.no + ":" + p) + '">';
+    h += '<span style="min-width:0;flex:1"><span class="pname">' + esc(p) + "</span>";
+    h += '<span class="psub">' + esc(sub) + "</span>";
+    h += '<span class="small num" style="display:block">' +
+      (price != null
+        ? "単価 " + yen(price) + (qty > 0 ? ' <span class="b" style="margin-left:.5rem">= ' + yen(price * qty) + "</span>" : "")
+        : '<span class="dim">単価未登録</span>') + "</span></span>";
+    h += '<span class="stepper">';
+    h += '<button type="button" class="minus" aria-label="' + esc(p) + 'を1減らす" data-act="qty-dec" data-no="' +
+      store.no + '" data-p="' + esc(p) + '">−</button>';
+    h += '<input class="num" aria-label="' + esc(p) + 'の数量" inputmode="numeric" pattern="[0-9]*" value="' +
+      qty + '" data-qty="1" data-no="' + store.no + '" data-p="' + esc(p) + '">';
+    h += '<button type="button" class="plus" aria-label="' + esc(p) + 'を1増やす" data-act="qty-inc" data-no="' +
+      store.no + '" data-p="' + esc(p) + '">＋</button></span>';
+    if (store.fixed.indexOf(p) < 0) {
+      h += '<button type="button" class="delprod" aria-label="' + esc(p) +
+        'を削除" data-act="prod-remove" data-no="' + store.no + '" data-p="' + esc(p) + '">×</button>';
+    }
+    h += "</li>";
+  });
+  h += "</ul>";
+  if (pricedLines > 0 || unpricedLines > 0) {
+    h += '<p class="num" style="margin:.75rem 0 0;border-top:1px solid var(--border);padding-top:.5rem;text-align:right">';
+    h += 'この店の小計 <span class="b" style="font-size:1.125rem">' +
+      (pricedLines > 0 ? yen(subtotal) : "—") + "</span>";
+    if (unpricedLines > 0)
+      h += ' <span class="small dim" style="margin-left:.5rem">（単価未登録 ' + unpricedLines + "件は含みません）</span>";
+    h += "</p>";
+  }
+  /* 注文で使う商品は全部出す。すでに上の行に出ていても除かない
+     （追加で選びたい時があるため）。 */
+  h += '<div class="addrow"><select aria-label="追加する商品" data-addsel="1">';
+  h += '<option value="">商品を選ぶ</option>';
+  PRODUCTS.forEach(function(p){
+    h += '<option value="' + esc(p.abbr) + '"' + (state.addSel === p.abbr ? " selected" : "") +
+      ">" + esc(p.abbr) + "（" + esc(p.name) + "）</option>";
+  });
+  h += "</select>";
+  h += '<button type="button" class="btn primary" data-act="prod-add" data-no="' + store.no + '"' +
+    (state.addSel ? "" : " disabled") + ">追加</button></div>";
+  if (state.addNotice)
+    h += '<p class="small b" role="status" style="margin:.5rem 0 0">' + esc(state.addNotice) + "</p>";
+  if (store.temp) {
+    h += '<div style="margin-top:1rem;border-top:1px solid var(--border);padding-top:.75rem">';
+    if (state.confirmDeleteNo === store.no) {
+      h += '<p class="small b" style="margin:0;color:var(--red)">' + esc(store.name) +
+        "をこの日から消します。入力した注文も一緒に消えます。</p>";
+      h += '<div style="margin-top:.5rem;display:flex;gap:.5rem">';
+      h += '<button type="button" class="btn danger-solid" style="height:2.75rem;flex:1" data-act="temp-delete" data-no="' +
+        store.no + '">本当に削除する</button>';
+      h += '<button type="button" class="btn ghost" style="height:2.75rem;padding:0 1rem" data-act="temp-delete-cancel">やめる</button></div>';
+    } else {
+      h += '<button type="button" class="btn danger" style="height:2.75rem;width:100%" data-act="temp-delete-ask" data-no="' +
+        store.no + '">この新店舗を削除</button>';
+    }
+    h += "</div>";
+  }
+  h += "</div>";
+  return h;
+}
+function orderTabHTML(){
+  var byStore = ordersByStore();
+  var temps = tempStores();
+  var visibleTemp = temps.filter(function(s){
+    return !state.query || s.name.indexOf(state.query) >= 0;
+  });
+  var filtered = STORES.filter(function(s){
+    if (state.column !== 0 && s.column !== state.column) return false;
+    if (state.query && s.name.indexOf(state.query) < 0) return false;
+    return true;
+  });
+  function renderStore(store){
+    var items = byStore[store.no] || [];
+    var open = state.openNo === store.no;
+    var h = '<li class="storeitem">';
+    h += '<button type="button" class="storehead" aria-expanded="' + open + '" aria-label="' +
+      esc(store.name) + "の注文入力を" + (open ? "閉じる" : "開く") +
+      '" data-act="store-toggle" data-no="' + store.no + '">';
+    h += '<span class="main"><span style="display:flex;align-items:baseline;gap:.5rem">';
+    h += '<span class="name">' + esc(store.name) + "</span>";
+    if (store.temp) h += '<span class="badge new" style="flex-shrink:0">新店舗</span>';
+    if (store.place) h += '<span class="place" style="flex-shrink:0">' + esc(store.place) + "</span>";
+    h += "</span>";
+    if (store.note)
+      h += '<span class="small dim" style="display:block;margin-top:.125rem">' + esc(store.note) + "</span>";
+    if (items.length) {
+      h += '<span class="small num" style="display:block;margin-top:.125rem">' +
+        items.map(function(i){ return esc(i.product) + " " + i.qty; }).join("、") + "</span>";
+    } else if (store.fixed.length) {
+      h += '<span class="small dim" style="display:block;margin-top:.125rem">' +
+        esc(store.fixed.join("・")) + "</span>";
+    }
+    h += '</span><span class="chev" aria-hidden="true">' + (open ? "▾" : "▸") + "</span></button>";
+    if (open) h += storeEditorHTML(store);
+    h += "</li>";
+    return h;
+  }
+  var h = '<input type="search" class="search" aria-label="店舗を検索" placeholder="店名で検索" value="' +
+    esc(state.query) + '" data-search="1">';
+  h += '<div class="colfilter" role="group" aria-label="シートの列で絞り込み">';
+  [0, 1, 2, 3, 4].forEach(function(c){
+    h += '<button type="button" class="' + (state.column === c ? "on" : "") +
+      '" aria-pressed="' + (state.column === c) + '" data-act="column" data-col="' + c + '">' +
+      (c === 0 ? "すべて" : c + "列目") + "</button>";
+  });
+  h += "</div>";
+  h += '<p class="small dim" style="margin:.5rem 0 0">入力済み ' + Object.keys(byStore).length +
+    " 店 / 全" + (STORES.length + temps.length) + "店" +
+    (temps.length ? "（新店舗" + temps.length + "店を含む）" : "") + "</p>";
+  h += '<ul class="plain" style="margin-top:.5rem;display:flex;flex-direction:column;gap:.5rem">';
+  filtered.forEach(function(s){
+    h += renderStore({ no: s.no, name: s.name, place: "", note: s.note || "",
+                       temp: false, fixed: s.fixed });
+  });
+  visibleTemp.forEach(function(s){ h += renderStore(s); });
+  if (!filtered.length && !visibleTemp.length)
+    h += '<li class="empty">条件に合う店がありません。</li>';
+  h += "</ul>";
+  h += '<div style="margin-top:.75rem">';
+  if (state.formOpen) {
+    h += '<div class="card" style="border:2px solid var(--accent);padding:.75rem">';
+    h += '<div class="field"><label for="new-store-name">店名</label>';
+    h += '<input id="new-store-name" type="text" maxlength="40" value="' + esc(state.newName) +
+      '" data-new-field="newName"></div>';
+    if (state.nameError)
+      h += '<p class="small b" role="alert" style="margin:.25rem 0 0;color:var(--red)">' + esc(state.nameError) + "</p>";
+    h += '<div class="field" style="margin-top:.75rem"><label for="new-store-place">場所（任意）</label>';
+    h += '<input id="new-store-place" type="text" maxlength="40" placeholder="例：3F、B1" value="' +
+      esc(state.newPlace) + '" data-new-field="newPlace"></div>';
+    h += '<div class="field" style="margin-top:.75rem"><label for="new-store-note">メモ（任意）</label>';
+    h += '<input id="new-store-note" type="text" maxlength="80" placeholder="例：現金、伝票なし、預鍵" value="' +
+      esc(state.newNote) + '" data-new-field="newNote"></div>';
+    h += '<div style="margin-top:1rem;display:flex;gap:.5rem">';
+    h += '<button type="button" class="btn primary" style="height:3rem;flex:1" data-act="new-store-add">この日に追加する</button>';
+    h += '<button type="button" class="btn ghost" style="height:3rem;padding:0 1rem" data-act="new-store-cancel">やめる</button>';
+    h += "</div></div>";
+  } else {
+    h += '<button type="button" class="newstore-btn" data-act="new-store-open">＋ 新店舗追加</button>';
+  }
+  h += "</div>";
+  return h;
+}
+/* ---------------- 積込 ---------------- */
+function loadTabHTML(){
+  var totals = productTotals(), l = local();
+  if (!totals.length)
+    return '<p class="empty">この日の注文がまだありません。注文入力タブで入力すると、ここに商品別合計が出ます。</p>';
+  var done = totals.filter(function(t){ return l.load.indexOf(t.product) >= 0; }).length;
+  var itemCount = ordersList().length;
+  var h = '<div class="card" style="padding:.75rem">';
+  h += '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin-bottom:.25rem">';
+  h += '<span style="font-size:1.125rem;font-weight:700">積み込み</span>';
+  h += '<span class="b num">チェック ' + done + " / " + totals.length + " 種類</span></div>";
+  h += '<p class="small dim num" style="margin:0 0 .5rem">点数' + itemCount + "品（商品" + totals.length + "種類）</p>";
+  h += progressHTML(done, totals.length) + "</div>";
+  h += '<ul class="plain" style="margin-top:.75rem;display:flex;flex-direction:column;gap:.5rem">';
+  totals.forEach(function(t){
+    var checked = l.load.indexOf(t.product) >= 0;
+    var def = PRODUCT_MAP[t.product], cases = caseText(t.product, t.qty);
+    var sub = def ? def.name : t.product;
+    if (def && def.perCase) sub += "（" + def.perCase + "袋=1ケース）";
+    else if (def && def.packNote) sub += "（" + def.packNote + "）";
+    if (isIta(t.product)) sub += "（1つ＝0.5枚・2貫目）";
+    h += '<li><button type="button" role="checkbox" aria-checked="' + checked +
+      '" aria-label="' + esc(t.product) + "の積み込み" + (checked ? "チェックを外す" : "チェック") +
+      '" class="checkrow' + (checked ? " on" : "") + '" data-act="load-toggle" data-p="' + esc(t.product) + '">';
+    h += '<span class="checkbox" aria-hidden="true">✓</span>';
+    h += '<span style="min-width:0;flex:1"><span class="b" style="display:block;font-size:1.125rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
+      esc(t.product) + '</span><span class="dim" style="display:block;font-size:.75rem;line-height:1.35">' +
+      esc(sub) + "</span></span>";
+    h += '<span style="flex-shrink:0;text-align:right"><span class="b num" style="display:block;font-size:1.5rem">' + t.qty + "</span>";
+    if (isIta(t.product))
+      h += '<span class="small b" style="display:block;color:var(--accent)">' +
+        (t.qty % 2 === 0 ? t.qty / 2 : (t.qty / 2).toFixed(1)) + "枚・" + t.qty * 2 + "貫目</span>";
+    if (cases)
+      h += '<span class="small b" style="display:block;white-space:nowrap;color:var(--accent)">' + caseLabelHTML(cases) + "</span>";
+    h += "</span></button></li>";
+  });
+  h += "</ul>";
+  return h;
+}
+
+/* ---------------- 配送 ---------------- */
+function deliveryTabHTML(){
+  var byStore = ordersByStore(), l = local();
+  var stores = displayStores().filter(function(s){ return byStore[s.no]; });
+  if (!stores.length)
+    return '<p class="empty">この日の注文がまだありません。注文入力タブで入力すると、ここに配送先が出ます。</p>';
+  var done = stores.filter(function(s){ return l.delivery.indexOf(s.no) >= 0; }).length;
+  var h = '<div class="card" style="padding:.75rem">';
+  h += '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin-bottom:.5rem">';
+  h += '<span style="font-size:1.125rem;font-weight:700">配送</span>';
+  h += '<span class="b num">' + done + " / " + stores.length + " 店</span></div>";
+  h += progressHTML(done, stores.length) + "</div>";
+  h += '<ul class="plain" style="margin-top:.75rem;display:flex;flex-direction:column;gap:.5rem">';
+  stores.forEach(function(s){
+    var isDone = l.delivery.indexOf(s.no) >= 0;
+    var items = byStore[s.no] || [];
+    var subtotal = 0, priced = 0;
+    items.forEach(function(i){
+      var price = priceFor(s.no, i.product);
+      if (price != null) { subtotal += price * i.qty; priced++; }
+    });
+    h += '<li><button type="button" role="checkbox" aria-checked="' + isDone +
+      '" aria-label="' + esc(s.name) + "の配送" + (isDone ? "チェックを外す" : "チェック") +
+      '" class="checkrow' + (isDone ? " on" : "") + '" data-act="delivery-toggle" data-no="' + s.no + '">';
+    h += '<span class="checkbox" aria-hidden="true">✓</span>';
+    h += '<span style="min-width:0;flex:1"><span style="display:flex;align-items:baseline;gap:.5rem">';
+    h += '<span class="b' + (isDone ? " strike" : "") +
+      '" style="font-size:1.125rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(s.name) + "</span>";
+    if (s.temp) h += '<span class="badge new" style="flex-shrink:0">新店舗</span>';
+    if (s.place) h += '<span class="place" style="flex-shrink:0">' + esc(s.place) + "</span>";
+    h += "</span>";
+    if (s.note) h += '<span class="small b" style="display:block">' + esc(s.note) + "</span>";
+    h += '<span class="num" style="display:block">' +
+      items.map(function(i){ return esc(i.product) + " " + i.qty; }).join("、") + "</span></span>";
+    if (priced > 0)
+      h += '<span class="b num" style="flex-shrink:0">' + yen(subtotal) + "</span>";
+    h += "</button></li>";
+  });
+  h += "</ul>";
+  return h;
+}
+
+/* ---------------- 売上 ---------------- */
+function priceCellHTML(storeName, no, product){
+  var price = priceFor(no, product);
+  var key = no + ":" + product;
+  if (state.priceEditKey !== key) {
+    return '<button type="button" class="pricebtn num' + (price != null ? "" : " unset") +
+      '" aria-label="' + esc(storeName) + "の" + esc(product) + "の単価を" + (price != null ? "直す" : "登録する") +
+      '" data-act="price-edit" data-no="' + no + '" data-p="' + esc(product) + '">' +
+      (price != null ? "単価 " + yen(price) : "単価を登録") + "</button>";
+  }
+  return '<span style="display:flex;flex-shrink:0;align-items:center;gap:.25rem">' +
+    '<input class="priceinput num" aria-label="' + esc(storeName) + "の" + esc(product) +
+    'の単価（円）" inputmode="numeric" pattern="[0-9]*" placeholder="円" value="' +
+    (price != null ? price : "") + '" data-priceinput="1" data-no="' + no + '" data-p="' + esc(product) + '">' +
+    '<button type="button" class="btn primary" style="height:2.75rem;padding:0 .75rem" aria-label="' +
+    esc(storeName) + "の" + esc(product) + 'の単価を保存" data-act="price-save" data-no="' + no +
+    '" data-p="' + esc(product) + '">保存</button>' +
+    '<button type="button" class="btn ghost" style="height:2.75rem;padding:0 .5rem" aria-label="単価の入力をやめる" data-act="price-cancel">×</button></span>';
+}
+function salesTabHTML(){
+  var orders = ordersList();
+  if (!orders.length)
+    return '<p class="empty">この日の注文がまだありません。注文入力タブで入力すると、ここに売上が出ます。</p>';
+  var groupsMap = {};
+  orders.forEach(function(o){
+    if (!groupsMap[o.product]) groupsMap[o.product] = [];
+    groupsMap[o.product].push(o);
+  });
+  var groups = Object.keys(groupsMap).map(function(p){
+    return { product: p, def: PRODUCT_MAP[p], lines: groupsMap[p] };
+  }).sort(function(a, b){ return productIndex(a.product) - productIndex(b.product); });
+  var grand = 0, pricedLines = 0, unpricedLines = 0;
+  orders.forEach(function(o){
+    var price = priceFor(o.store_no, o.product);
+    if (price != null) { grand += price * o.qty; pricedLines++; }
+    else unpricedLines++;
+  });
+  var h = '<div class="card" style="padding:.75rem">';
+  h += '<div style="display:flex;align-items:baseline;justify-content:space-between">';
+  h += '<span style="font-size:1.125rem;font-weight:700">総合計</span>';
+  h += '<span class="b num" style="font-size:1.5rem">' + (pricedLines > 0 ? yen(grand) : "—") + "</span></div>";
+  if (unpricedLines > 0)
+    h += '<p class="small dim" style="margin:.25rem 0 0">単価未登録の明細が' + unpricedLines +
+      "件あります。合計には含まれていません。各明細の単価欄から登録できます。</p>";
+  h += "</div>";
+  groups.forEach(function(g){
+    var qtyTotal = 0, amountTotal = 0, groupPriced = 0;
+    g.lines.forEach(function(l){
+      qtyTotal += l.qty;
+      var price = priceFor(l.store_no, g.product);
+      if (price != null) { amountTotal += price * l.qty; groupPriced++; }
+    });
+    var cases = caseText(g.product, qtyTotal);
+    h += '<section class="section"><h2><span>' + esc(g.def ? g.def.name : g.product) + "</span>";
+    if (g.def && g.def.code != null)
+      h += '<span class="small dim num">コード ' + g.def.code + "</span>";
+    if (g.def && (g.def.perCase || g.def.packNote))
+      h += '<span class="small dim">' + (g.def.perCase ? g.def.perCase + "袋=1ケース" : esc(g.def.packNote)) + "</span>";
+    if (isIta(g.product)) h += '<span class="small dim">数量1＝半枚</span>';
+    h += '</h2><ul class="plain divide">';
+    g.lines.forEach(function(l){
+      var store = storeByNo(l.store_no);
+      var storeName = store ? store.name : "店舗" + l.store_no;
+      var price = priceFor(l.store_no, g.product);
+      h += '<li style="display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem">';
+      h += '<span style="min-width:0;flex:1"><span style="display:flex;flex-wrap:wrap;align-items:center;gap:.375rem">';
+      h += '<span class="b" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(storeName) + "</span>";
+      if (store && store.temp) h += '<span class="badge new">新店舗</span>';
+      h += '</span><span class="small dim num" style="display:block">数量 ' + l.qty + "</span></span>";
+      h += priceCellHTML(storeName, l.store_no, g.product);
+      h += '<span class="b num" style="width:6rem;flex-shrink:0;text-align:right">' +
+        (price != null ? yen(price * l.qty) : "—") + "</span></li>";
+    });
+    h += "</ul>";
+    h += '<div style="display:flex;align-items:baseline;justify-content:space-between;border-top:1px solid var(--border);padding:.5rem .75rem">';
+    h += '<span class="b">計</span><span class="num">数量 ' + qtyTotal;
+    if (cases) h += ' <span class="b" style="color:var(--accent)">（' + caseLabelHTML(cases) + "）</span>";
+    h += ' ・ <span class="b" style="font-size:1.125rem">' + (groupPriced > 0 ? yen(amountTotal) : "—") + "</span></span></div>";
+    h += "</section>";
+  });
+  return h;
+}
+
+/* ---------------- 日報 ---------------- */
+function reportTabHTML(){
+  var orders = ordersList(), byStore = ordersByStore(), l = local();
+  if (!orders.length)
+    return '<p class="empty">この日の注文がまだありません。注文入力タブで入力すると、ここに日報へ書き写す数字がシートの列順に出ます。</p>';
+  var stores = displayStores().filter(function(s){ return byStore[s.no]; });
+  var doneRows = orders.filter(function(o){
+    return l.report.indexOf(o.store_no + ":" + o.product) >= 0;
+  }).length;
+  var grand = 0, pricedLines = 0, unpricedLines = 0;
+  orders.forEach(function(o){
+    var price = priceFor(o.store_no, o.product);
+    if (price != null) { grand += price * o.qty; pricedLines++; }
+    else unpricedLines++;
+  });
+  var h = '<div class="card" style="padding:.75rem">';
+  h += '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin-bottom:.5rem">';
+  h += '<span style="font-size:1.125rem;font-weight:700">日報</span>';
+  h += '<span class="b num">書き写し ' + doneRows + " / " + orders.length + " 件</span></div>";
+  h += progressHTML(doneRows, orders.length) + "</div>";
+  stores.forEach(function(s){
+    var items = byStore[s.no] || [];
+    h += '<section class="section"><h2><span>' + esc(s.name) + "</span>";
+    if (s.temp) h += '<span class="badge new">新店舗</span>';
+    if (s.place) h += '<span class="small dim">' + esc(s.place) + "</span>";
+    h += '</h2><ul class="plain divide">';
+    items.forEach(function(i){
+      var key = s.no + ":" + i.product;
+      var checked = l.report.indexOf(key) >= 0;
+      var def = PRODUCT_MAP[i.product], price = priceFor(s.no, i.product);
+      h += '<li><button type="button" role="checkbox" aria-checked="' + checked +
+        '" aria-label="' + esc(s.name) + "の" + esc(i.product) + "の書き写し" + (checked ? "チェックを外す" : "チェック") +
+        '" style="display:flex;width:100%;align-items:center;gap:.75rem;padding:.625rem .75rem;text-align:left;touch-action:manipulation;user-select:none' +
+        (checked ? ";background:var(--accent-soft)" : "") +
+        '" data-act="report-toggle" data-key="' + esc(key) + '">';
+      h += '<span class="checkbox sm" aria-hidden="true" style="' +
+        (checked ? "border-color:var(--accent);background:var(--accent);color:var(--on-accent)" : "") + '">✓</span>';
+      h += '<span style="min-width:0;flex:1"><span class="b' + (checked ? " strike" : "") +
+        '" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(i.product);
+      if (def && def.name !== i.product)
+        h += '<span class="small dim" style="margin-left:.5rem;font-weight:400">' + esc(def.name) +
+          (def.code != null ? "（" + def.code + "）" : "") + "</span>";
+      h += "</span></span>";
+      h += '<span class="num" style="flex-shrink:0;text-align:right"><span class="b" style="display:block;font-size:1.25rem">' +
+        i.qty + '</span><span class="small dim" style="display:block">' +
+        (price != null ? yen(price * i.qty) : "—") + "</span></span>";
+      h += "</button></li>";
+    });
+    h += "</ul></section>";
+  });
+  h += '<div class="card" style="margin-top:1rem;padding:.75rem">';
+  h += '<div style="display:flex;align-items:baseline;justify-content:space-between">';
+  h += '<span style="font-size:1.125rem;font-weight:700">総合計</span>';
+  h += '<span class="b num" style="font-size:1.5rem">' + (pricedLines > 0 ? yen(grand) : "—") + "</span></div>";
+  if (unpricedLines > 0)
+    h += '<p class="small dim" style="margin:.25rem 0 0">単価未登録 ' + unpricedLines + "件は含みません。</p>";
+  h += "</div>";
+  return h;
+}
+/* ---------------- 報告（LINE報告用・スクショ1枚） ---------------- */
+function endTimeInfo(){
+  var l = local();
+  var stored = l.kind === "退勤時間" ? (l.clock || l.planned) : l.planned;
+  return { kind: l.kind, stored: stored, shown: state.endText != null ? state.endText : stored };
+}
+function reportBodyHTML(forShot){
+  var byStore = ordersByStore();
+  var stores = displayStores().filter(function(s){ return byStore[s.no]; });
+  var storeCount = stores.length, itemCount = ordersList().length;
+  var totals = productTotals(), info = endTimeInfo();
+  var h = '<div class="report-date">' + dateLabel(state.date) + "</div>";
+  if (forShot) {
+    h += '<div class="num" style="margin-top:.1em;white-space:nowrap;text-align:center;font-size:.82em;font-weight:700;line-height:1.4">件数' +
+      storeCount + "件 点数" + itemCount + "品 " + info.kind + esc(info.shown) + "</div>";
+  } else {
+    h += '<div class="report-count num">件数' + storeCount + "件　点数" + itemCount + "品</div>";
+    h += '<div class="report-time"><span class="kindtoggle" role="group" aria-label="予定時間と退勤時間の切り替え">';
+    ["予定時間", "退勤時間"].forEach(function(kind){
+      h += '<button type="button" class="' + (info.kind === kind ? "on" : "") +
+        '" aria-pressed="' + (info.kind === kind) + '" data-act="kind" data-kind="' + kind + '">' + kind + "</button>";
+    });
+    h += '</span><input type="time" class="num" aria-label="' + info.kind + '" value="' +
+      esc(info.shown) + '" data-endtime="1"></div>';
+  }
+  if (storeCount === 0) {
+    h += '<p style="margin:1em 0 0;text-align:center;font-size:.95em;color:#737373">この日の注文がまだありません。注文入力タブで入力すると、ここに報告内容が出ます。</p>';
+    return h;
+  }
+  h += '<div class="report-stores"' + (forShot ? ' data-shot-stores="1"' : "") + '>';
+  h += '<div class="report-grid"' + (forShot ? ' data-shot-grid="1"' : "") + ">";
+  stores.forEach(function(s){
+    var items = byStore[s.no] || [];
+    h += '<div class="report-store"><div class="nm">' + esc(s.name);
+    if (s.place)
+      h += '<span style="margin-left:.3em;font-size:.78em;font-weight:400;color:#737373">' + esc(s.place) + "</span>";
+    h += '</div><div class="it num">' +
+      items.map(function(i){ return esc(i.product) + " " + i.qty; }).join("、") + "</div>";
+    if (s.temp || s.note) {
+      h += "<div>";
+      if (s.temp) h += '<span class="tag">新店舗</span>';
+      if (s.note) h += '<span class="tag">' + esc(s.note) + "</span>";
+      h += "</div>";
+    }
+    h += "</div>";
+  });
+  h += "</div></div>";
+  h += '<div class="report-totals"><div style="font-size:1em;font-weight:700">商品合計</div><div class="grid">';
+  totals.forEach(function(t){
+    var cases = caseText(t.product, t.qty);
+    h += '<div class="row num"><span style="white-space:nowrap;font-size:.95em;font-weight:700">' + esc(t.product) + "</span>";
+    h += '<span style="font-size:1.1em;font-weight:700">' + t.qty + "</span>";
+    if (isIta(t.product))
+      h += '<span style="white-space:nowrap;font-size:.8em;color:#525252">' +
+        (t.qty % 2 === 0 ? t.qty / 2 : (t.qty / 2).toFixed(1)) + "枚</span>";
+    if (cases)
+      h += '<span style="font-size:.8em;color:#525252">' + caseLabelHTML(cases) + "</span>";
+    h += "</div>";
+  });
+  h += "</div></div>";
+  return h;
+}
+function summaryTabHTML(){
+  var h = '<div class="report-card" id="report-wrap" style="height:calc(100dvh - 14.5rem)">';
+  h += '<div class="report-inner" id="report-content" style="font-size:15px">' +
+    reportBodyHTML(false) + "</div></div>";
+  h += '<div style="margin-top:.5rem;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding-bottom:.5rem">';
+  h += '<button type="button" class="btn primary" style="height:2.75rem;padding:0 1rem" data-act="shot-open">スクショ用に全画面</button>';
+  h += '<button type="button" class="btn ghost" style="height:2.75rem;padding:0 1rem;background:var(--surface)" data-act="copy">' +
+    (state.copied ? "コピーしました ✓" : "報告文をコピー") + "</button>";
+  h += '<span style="font-size:.75rem;color:var(--dim)">' +
+    (state.copyFailed
+      ? "コピーできませんでした。スクショで報告してください。"
+      : "全画面にしてスクショすると、そのままLINEで送れます。全画面では画面をタップすると「閉じる」が出ます。") +
+    "</span></div>";
+  return h;
+}
+function shotHTML(){
+  var h = '<div class="shot" role="dialog" aria-modal="true" aria-label="報告の全画面表示" id="shot-wrap" data-act="shot-tap">';
+  h += '<div id="shot-content" style="font-size:20px;padding:.5em .6em calc(env(safe-area-inset-bottom,0px) + 3.25rem)">' +
+    reportBodyHTML(true) + "</div>";
+  if (state.shotClose)
+    h += '<button type="button" class="close" aria-label="全画面を閉じる" data-act="shot-close">閉じる</button>';
+  h += "</div>";
+  return h;
+}
+function fitFont(wrap, content, start, min){
+  if (!wrap || !content) return;
+  function overflows(){
+    if (content.scrollHeight > wrap.clientHeight + 1 ||
+        content.scrollWidth > wrap.clientWidth + 1) return true;
+    var els = content.querySelectorAll("*");
+    for (var i = 0; i < els.length; i++) {
+      if (els[i].scrollWidth > els[i].clientWidth + 2) return true;
+    }
+    return false;
+  }
+  var size = start, guard = 0;
+  content.style.fontSize = size + "px";
+  while (overflows() && size > min && guard < 90) {
+    size -= 0.5;
+    content.style.fontSize = size + "px";
+    guard++;
+  }
+}
+function fitReport(){
+  fitFont(document.getElementById("report-wrap"),
+          document.getElementById("report-content"), 15, 8.5);
+}
+var shotCloseTimer = null;
+function fitShot(){
+  var wrap = document.getElementById("shot-wrap");
+  var content = document.getElementById("shot-content");
+  if (!wrap || !content) return;
+  var vv = window.visualViewport;
+  if (vv) {
+    wrap.style.top = vv.offsetTop + "px"; wrap.style.left = vv.offsetLeft + "px";
+    wrap.style.width = vv.width + "px"; wrap.style.height = vv.height + "px";
+  } else {
+    wrap.style.top = "0"; wrap.style.left = "0";
+    wrap.style.width = "100%"; wrap.style.height = "100%";
+  }
+  content.style.height = "100%";
+  content.style.boxSizing = "border-box";
+  content.style.display = "flex";
+  content.style.flexDirection = "column";
+  fitFont(wrap, content, 40, 9);
+  var stores = content.querySelector("[data-shot-stores]");
+  var grid = content.querySelector("[data-shot-grid]");
+  if (stores && grid) {
+    stores.style.display = "flex"; stores.style.flex = "1"; stores.style.flexDirection = "column";
+    grid.style.flex = "1"; grid.style.alignContent = "space-between";
+  }
+}
+function buildReportText(){
+  var byStore = ordersByStore();
+  var stores = displayStores().filter(function(s){ return byStore[s.no]; });
+  var info = endTimeInfo();
+  var lines = [dateLabel(state.date),
+    "件数" + stores.length + "件　点数" + ordersList().length + "品",
+    info.kind + info.shown, "", ""];
+  stores.forEach(function(s){
+    var items = (byStore[s.no] || []).map(function(i){
+      return i.product + " " + i.qty;
+    }).join("、");
+    lines.push(s.name + (s.temp ? "（新店舗）" : "") + "：" + items);
+  });
+  lines.push("", "");
+  productTotals().forEach(function(t){
+    var cases = caseText(t.product, t.qty);
+    var ita = isIta(t.product)
+      ? "（" + (t.qty % 2 === 0 ? t.qty / 2 : (t.qty / 2).toFixed(1)) + "枚・" + t.qty * 2 + "貫目）"
+      : "";
+    lines.push(t.product + " " + t.qty + ita + (cases ? "（" + cases + "）" : ""));
+  });
+  return lines.join("\n");
+}
+function copyReport(){
+  var text = buildReportText();
+  function done(ok){
+    state.copied = ok; state.copyFailed = !ok; render();
+    if (ok) setTimeout(function(){ state.copied = false; if (state.tab === "summary") render(); }, 2500);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      done(ok);
+    } catch (e) { done(false); }
+  }
+}
+/* ---------------- 操作 ---------------- */
+function toggleInList(list, value){
+  var i = list.indexOf(value);
+  if (i >= 0) list.splice(i, 1); else list.push(value);
+}
+document.addEventListener("click", function(e){
+  var el = e.target.closest ? e.target.closest("[data-act]") : null;
+  if (!el) return;
+  var act = el.getAttribute("data-act");
+  var no = Number(el.getAttribute("data-no"));
+  var p = el.getAttribute("data-p");
+  if (act === "tab") {
+    state.tab = el.getAttribute("data-tab");
+    state.priceEditKey = null;
+    render();
+    window.scrollTo(0, 0);
+  } else if (act === "day-prev") goToDate(shiftDate(state.date, -1));
+  else if (act === "day-next") goToDate(shiftDate(state.date, 1));
+  else if (act === "cal-open") {
+    var d = parseDate(state.date);
+    state.calMonth = { y: d.getFullYear(), m: d.getMonth() };
+    state.calendarOpen = true; render();
+  } else if (act === "cal-close") {
+    if (e.target === el || el.tagName === "BUTTON") {
+      state.calendarOpen = false; render();
+    }
+  } else if (act === "cal-prev" || act === "cal-next") {
+    var m = state.calMonth || { y: parseDate(state.date).getFullYear(), m: parseDate(state.date).getMonth() };
+    var nd = new Date(m.y, m.m + (act === "cal-prev" ? -1 : 1), 1);
+    state.calMonth = { y: nd.getFullYear(), m: nd.getMonth() };
+    render();
+  } else if (act === "cal-pick") goToDate(el.getAttribute("data-date"));
+  else if (act === "column") { state.column = Number(el.getAttribute("data-col")); render(); }
+  else if (act === "store-toggle") {
+    state.openNo = state.openNo === no ? null : no;
+    state.addSel = ""; state.addNotice = null; state.confirmDeleteNo = null;
+    render();
+  } else if (act === "qty-inc") setLine(no, p, qtyOf(no, p) + 1);
+  else if (act === "qty-dec") setLine(no, p, qtyOf(no, p) - 1);
+  else if (act === "prod-add") {
+    if (!state.addSel) return;
+    var store = storeByNo(no);
+    if (store && storeRows(store).indexOf(state.addSel) >= 0) {
+      state.addNotice = state.addSel + "は上に出ています。数量はその行の＋−で変えてください。";
+    } else {
+      state.addNotice = null;
+      if (!state.extras[no]) state.extras[no] = [];
+      state.extras[no].push(state.addSel);
+    }
+    state.highlight = no + ":" + state.addSel;
+    state.addSel = "";
+    render();
+    setTimeout(function(){
+      if (state.highlight) { state.highlight = null; if (!isEditingInput()) render(); }
+    }, 2500);
+  } else if (act === "prod-remove") {
+    if (state.extras[no])
+      state.extras[no] = state.extras[no].filter(function(x){ return x !== p; });
+    setLine(no, p, 0);
+  } else if (act === "new-store-open") {
+    state.formOpen = true; render();
+    var input = document.getElementById("new-store-name");
+    if (input) input.scrollIntoView({ block: "nearest" });
+  } else if (act === "new-store-cancel") { state.formOpen = false; state.nameError = null; render(); }
+  else if (act === "new-store-add") {
+    var name = state.newName.trim();
+    if (!name) { state.nameError = "店名を入れてください。"; render(); return; }
+    var newNo = Date.now() * 10 + Math.floor(Math.random() * 10);
+    upsertTemp({ no: newNo, name: name, place: state.newPlace.trim(), note: state.newNote.trim() });
+    state.newName = ""; state.newPlace = ""; state.newNote = "";
+    state.nameError = null; state.formOpen = false;
+    state.query = ""; state.column = 0; state.openNo = newNo;
+    render();
+  } else if (act === "temp-save") {
+    var fields = {};
+    document.querySelectorAll("[data-temp-field]").forEach(function(input){
+      fields[input.getAttribute("data-temp-field")] = input.value.trim();
+    });
+    if (!fields.name) {
+      var err = document.getElementById("temp-name-error");
+      if (err) err.style.display = "block";
+      return;
+    }
+    upsertTemp({ no: no, name: fields.name, place: fields.place || "", note: fields.note || "" });
+    render();
+  } else if (act === "temp-delete-ask") { state.confirmDeleteNo = no; render(); }
+  else if (act === "temp-delete-cancel") { state.confirmDeleteNo = null; render(); }
+  else if (act === "temp-delete") {
+    state.confirmDeleteNo = null; state.openNo = null;
+    deleteTemp(no); render();
+  } else if (act === "load-toggle") {
+    toggleInList(local().load, p); saveLocal(); render();
+  } else if (act === "delivery-toggle") {
+    toggleInList(local().delivery, no); saveLocal(); render();
+  } else if (act === "report-toggle") {
+    toggleInList(local().report, el.getAttribute("data-key")); saveLocal(); render();
+  } else if (act === "price-edit") {
+    state.priceEditKey = no + ":" + p; render();
+    var pin = document.querySelector("[data-priceinput]");
+    if (pin) { pin.focus(); pin.select(); }
+  } else if (act === "price-cancel") { state.priceEditKey = null; render(); }
+  else if (act === "price-save") {
+    var input2 = document.querySelector("[data-priceinput]");
+    var n = input2 ? Number(input2.value.replace(/[^0-9]/g, "")) : 0;
+    var price = isNaN(n) ? 0 : Math.min(10000000, Math.floor(n));
+    if (price > 0) prices[no + ":" + p] = price;
+    else delete prices[no + ":" + p];
+    savePrices();
+    state.priceEditKey = null; render();
+  } else if (act === "kind") {
+    var kind = el.getAttribute("data-kind"), l = local();
+    if (kind === l.kind) return;
+    var info = endTimeInfo();
+    var current = state.endText != null && /^\d{2}:\d{2}$/.test(state.endText)
+      ? state.endText : info.stored;
+    if (l.kind === "予定時間") l.planned = current; else l.clock = current;
+    if (kind === "退勤時間" && !l.clock) l.clock = current;
+    l.kind = kind;
+    state.endText = null;
+    saveLocal(); render();
+  } else if (act === "copy") copyReport();
+  else if (act === "shot-open") { state.shot = true; state.shotClose = false; render(); }
+  else if (act === "shot-close") {
+    e.stopPropagation();
+    state.shot = false; state.shotClose = false;
+    if (shotCloseTimer) clearTimeout(shotCloseTimer);
+    render();
+  } else if (act === "shot-tap") {
+    state.shotClose = true; render();
+    if (shotCloseTimer) clearTimeout(shotCloseTimer);
+    shotCloseTimer = setTimeout(function(){
+      state.shotClose = false; if (state.shot) render();
+    }, 3000);
+  }
+});
+document.addEventListener("input", function(e){
+  var el = e.target;
+  if (el.hasAttribute && el.hasAttribute("data-search")) {
+    state.query = el.value;
+    var pos = el.selectionStart;
+    render();
+    var next = document.querySelector("[data-search]");
+    if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch (err) {} }
+  } else if (el.hasAttribute && el.hasAttribute("data-new-field")) {
+    state[el.getAttribute("data-new-field")] = el.value;
+    if (el.getAttribute("data-new-field") === "newName" && el.value.trim() && state.nameError) {
+      state.nameError = null; render();
+      var n2 = document.getElementById("new-store-name");
+      if (n2) { n2.focus(); n2.setSelectionRange(n2.value.length, n2.value.length); }
+    }
+  } else if (el.hasAttribute && el.hasAttribute("data-qty")) {
+    el.value = el.value.replace(/[^0-9]/g, "");
+  } else if (el.hasAttribute && el.hasAttribute("data-priceinput")) {
+    el.value = el.value.replace(/[^0-9]/g, "");
+  } else if (el.hasAttribute && el.hasAttribute("data-endtime")) {
+    state.endText = el.value;
+  }
+});
+document.addEventListener("change", function(e){
+  var el = e.target;
+  if (el.hasAttribute && el.hasAttribute("data-addsel")) {
+    state.addSel = el.value; state.addNotice = null; render();
+  } else if (el.hasAttribute && el.hasAttribute("data-qty")) {
+    setLine(Number(el.getAttribute("data-no")), el.getAttribute("data-p"),
+            clampQty(Number(el.value)));
+  } else if (el.hasAttribute && el.hasAttribute("data-endtime")) {
+    commitEndTime();
+  }
+});
+document.addEventListener("keydown", function(e){
+  var el = e.target;
+  if (e.key === "Enter" && el.hasAttribute && el.hasAttribute("data-qty")) el.blur();
+  else if (e.key === "Enter" && el.hasAttribute && el.hasAttribute("data-priceinput")) {
+    var btn = document.querySelector('[data-act="price-save"]');
+    if (btn) btn.click();
+  } else if (e.key === "Escape" && state.shot) {
+    state.shot = false; state.shotClose = false; render();
+  } else if (e.key === "Escape" && state.calendarOpen) {
+    state.calendarOpen = false; render();
+  }
+});
+function commitEndTime(){
+  if (state.endText == null) return;
+  var l = local(), info = endTimeInfo();
+  if (/^\d{2}:\d{2}$/.test(state.endText) && state.endText !== info.stored) {
+    if (l.kind === "予定時間") l.planned = state.endText; else l.clock = state.endText;
+    saveLocal();
+  }
+  state.endText = null;
+  render();
+}
+document.addEventListener("focusout", function(e){
+  if (e.target.hasAttribute && e.target.hasAttribute("data-endtime")) commitEndTime();
+});
+window.addEventListener("resize", function(){
+  if (state.tab === "summary" && !state.shot) fitReport();
+  if (state.shot) fitShot();
+});
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", function(){
+    if (state.shot) fitShot();
+  });
+}
+
+/* ---------------- 起動 ---------------- */
+/* 未送信の変更を控えの注文へ重ねてから出す */
+Object.keys(sharedCache).forEach(function(date){
+  sharedCache[date] = applyPending(date, normalizeShared(sharedCache[date]));
+});
+pendingOps.forEach(function(op){
+  if (!sharedCache[op.date]) sharedCache[op.date] = applyPending(op.date, emptyShared());
+});
+render();
+flushPending();
+pollShared();
+setInterval(function(){
+  if (document.hidden) return;
+  flushPending();
+  pollShared();
+}, 3000);
+document.addEventListener("visibilitychange", function(){
+  if (!document.hidden) { flushPending(); pollShared(); }
+});
+</script>
+</body>
+</html>
