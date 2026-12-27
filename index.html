@@ -68,6 +68,14 @@ ul.plain{list-style:none;margin:0;padding:0}
 .storehead .name{font-size:1.125rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .badge{display:inline-block;border-radius:.25rem;padding:.125rem .375rem;font-size:.75rem;font-weight:700}
 .badge.new{background:var(--amber-bg);color:var(--amber-text)}
+.badge.cash{background:#dc2626;color:#fff}
+.badge.warn{background:var(--amber-bg);color:var(--amber-text)}
+.badge.info{border:1px solid var(--border);background:var(--bg);color:var(--text)}
+.badge.key{background:var(--accent);color:var(--on-accent)}
+.badges{display:flex;flex-wrap:wrap;gap:.25rem}
+.tag.cash{background:#dc2626;border-color:#dc2626;color:#fff}
+.tag.warn{background:#fbbf24;border-color:#fbbf24;color:#451a03}
+.tag.key{background:#075985;border-color:#075985;color:#fff}
 .place{font-size:.875rem;color:var(--dim)}
 .chev{flex-shrink:0;font-size:1.125rem;color:var(--dim)}
 .editor{border-top:1px solid var(--border);padding:.75rem}
@@ -202,6 +210,23 @@ function yen(n){ return "¥" + Math.round(n).toLocaleString("ja-JP"); }
 function esc(s){
   return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function noteKind(note){
+  if (note.indexOf("現金")>=0) return "cash";
+  if (note.indexOf("伝票なし")>=0 || note.indexOf("金額記入")>=0 || note.indexOf("領収書なし")>=0) return "warn";
+  if (note.indexOf("預鍵")>=0 || note.indexOf("keybox")>=0) return "key";
+  return "info";
+}
+function noteBadges(note){
+  return '<span class="badges">' + note.split("・").map(function(n){
+    return '<span class="badge '+noteKind(n)+'">'+esc(n)+"</span>";
+  }).join("") + "</span>";
+}
+function noteTags(note){
+  return note.split("・").map(function(n){
+    var k=noteKind(n);
+    return '<span class="tag'+(k==="info"?"":" "+k)+'">'+esc(n)+"</span>";
+  }).join("");
 }
 var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 function pad(n){ return String(n).padStart(2, "0"); }
@@ -758,7 +783,7 @@ function orderTabHTML(){
     if (store.place) h += '<span class="place" style="flex-shrink:0">' + esc(store.place) + "</span>";
     h += "</span>";
     if (store.note)
-      h += '<span class="small dim" style="display:block;margin-top:.125rem">' + esc(store.note) + "</span>";
+      h += '<span style="display:block;margin-top:.125rem">' + noteBadges(store.note) + "</span>";
     if (items.length) {
       h += '<span class="small num" style="display:block;margin-top:.125rem">' +
         items.map(function(i){ return esc(i.product) + " " + i.qty; }).join("、") + "</span>";
@@ -887,7 +912,7 @@ function deliveryTabHTML(){
     if (s.temp) h += '<span class="badge new" style="flex-shrink:0">新店舗</span>';
     if (s.place) h += '<span class="place" style="flex-shrink:0">' + esc(s.place) + "</span>";
     h += "</span>";
-    if (s.note) h += '<span class="small b" style="display:block">' + esc(s.note) + "</span>";
+    if (s.note) h += '<span style="display:block;margin-top:.125rem">' + noteBadges(s.note) + "</span>";
     h += '<span class="num" style="display:block">' +
       items.map(function(i){ return esc(i.product) + " " + i.qty; }).join("、") + "</span></span>";
     if (priced > 0)
@@ -1081,7 +1106,7 @@ function reportBodyHTML(forShot){
     if (s.temp || s.note) {
       h += "<div>";
       if (s.temp) h += '<span class="tag">新店舗</span>';
-      if (s.note) h += '<span class="tag">' + esc(s.note) + "</span>";
+      if (s.note) h += noteTags(s.note);
       h += "</div>";
     }
     h += "</div>";
